@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Cafe Notify</string>
+    <string name="status_title">Last result</string>
+    <string name="add_suggestion">Add the Wi-Fi network (%1$s)</string>
+    <string name="suggestion_added">Added the Wi-Fi network. Allow it in the notification if asked.</string>
+    <string name="suggestion_error">Could not add the Wi-Fi network (status %1$d).</string>
+    <string name="no_wifi">No Wi-Fi network.</string>
+    <string name="widget_title" translatable="false">Cafe Notify</string>
+    <string name="widget_description">Shows the status, and opens the sign-in page.</string>
+    <string name="menu_log">Log</string>
+    <string name="log_title">Cafe Notify log</string>
+    <string name="log_level_info">Info+</string>
+    <string name="log_level_warn">Warnings+</string>
+    <string name="log_level_error">Errors</string>
+    <string name="log_level_all">All</string>
+    <string name="log_save">Save</string>
+    <string name="log_share">Share</string>
+    <string name="log_clear">Clear</string>
+    <string name="log_clear_confirm">Delete all the logs?</string>
+    <string name="log_empty">No logs.</string>
+    <string name="log_saved">Saved the log.</string>
+    <string name="log_read_error">Could not read the log: %1$s</string>
+    <string name="log_save_error">Could not save the log: %1$s</string>
+    <string name="status_none">Not connected yet.</string>
+    <string name="notify_switch">Notify at Starbucks Wi-Fi</string>
+    <string name="open_page">Open the Wi-Fi sign-in page</string>
+    <string name="notify_channel">Starbucks Wi-Fi found</string>
+    <string name="found">Starbucks Wi-Fi found. Tap to read the terms and connect.</string>
+    <string name="connected">Connected.</string>
+    <string name="widget_open">Open</string>
+    <string name="already_online">Already online.</string>
+</resources>

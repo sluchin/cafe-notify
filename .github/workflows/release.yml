@@ -1,0 +1,77 @@
+name: Release
+
+# タグ (v<版>. 例: v0.1.0) を push すると, 署名したリリース版の APK を GitHub Releases に添付する.
+# タグの版は, app/build.gradle.kts の versionName と同じにする.
+# 署名の鍵は, リポジトリの Secrets から渡す (docs/setup.md の「リリース」).
+
+on:
+  push:
+    tags: [ 'v*' ]
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Check the tag and the secrets
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          version="$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)"
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::The tag ${GITHUB_REF_NAME} does not match versionName ${version}"
+            exit 1
+          fi
+          for name in RELEASE_KEYSTORE_BASE64 RELEASE_KEYSTORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The secret ${name} is not set"
+              exit 1
+            fi
+          done
+
+      - name: Build the development image
+        uses: ./.github/actions/docker-image
+
+      - name: Cache the Gradle home
+        uses: ./.github/actions/gradle-cache
+
+      - name: Check the sources
+        run: |
+          for service in format analyze test coverage; do
+            env UID="$(id -u)" GID="$(id -g)" docker compose run --rm "${service}"
+          done
+
+      - name: Build the signed APK
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          keystore="${RUNNER_TEMP}/release.jks"
+          base64 -d <<< "${RELEASE_KEYSTORE_BASE64}" > "${keystore}"
+          env UID="$(id -u)" GID="$(id -g)" docker compose run --rm \
+            -v "${keystore}:/keystore/release.jks:ro" \
+            -e RELEASE_KEYSTORE=/keystore/release.jks \
+            -e RELEASE_KEYSTORE_PASSWORD -e RELEASE_KEY_ALIAS -e RELEASE_KEY_PASSWORD \
+            release
+
+      - name: Delete the keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/release.jks"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="app/build/outputs/apk/release/cafe-notify-${GITHUB_REF_NAME#v}-release.apk"
+          gh release create "${GITHUB_REF_NAME}" "${apk}" --verify-tag --generate-notes

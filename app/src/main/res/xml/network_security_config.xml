@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ポータルへのリダイレクトと, つながっているかを確かめる URL (generate_204) は, http を使う.
+     ポータルのホストは, 前もって決まらないので, http を全てのホストに許す. 送るのは, 同意のフォームだけ
+     (パスワードなどの秘密は, 送らない) -->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration" />
+</network-security-config>

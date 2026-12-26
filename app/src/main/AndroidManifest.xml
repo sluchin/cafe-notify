@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- つながっているかを確かめる URL と, ポータルの画面に接続する -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Wi-Fi のネットワークの状態 (キャプティブポータル) を見る -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Wi-Fi の候補 (WifiNetworkSuggestion) を登録する -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- 見つけたことの通知 (Android 13 以降は, 実行のときに許可を求める) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 起動のときに, ネットワークの見張りを登録し直す -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:name=".CafeNotifyApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- 店の Wi-Fi の公式の画面を表示する (通知と, ウィジェットから開く) -->
+        <activity
+            android:name=".PortalActivity"
+            android:exported="false" />
+        <!-- アプリのログを見る画面 (メニューの Log) -->
+        <activity
+            android:name=".LogActivity"
+            android:exported="false" />
+        <!-- キャプティブポータルの Wi-Fi につながったとき (PortalMonitor が登録する) -->
+        <receiver
+            android:name=".NetworkReceiver"
+            android:exported="false" />
+        <!-- 起動と, アプリの更新のあとに, 見張りを登録し直す (システムからだけ届く) -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <!-- ホーム画面のウィジェット (システムからだけ届く) -->
+        <receiver
+            android:name=".StatusWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/status_widget" />
+        </receiver>
+        <!-- 再起動で消えた見張りを登録し直すジョブ (起動の通知が届かない端末のため) -->
+        <service
+            android:name=".RestoreJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+    </application>
+</manifest>
