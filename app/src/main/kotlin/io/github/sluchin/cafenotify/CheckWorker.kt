@@ -54,9 +54,12 @@ class CheckWorker(
         val captive =
             capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL) == true
         if (captive) {
+            val hops = mutableListOf<String>()
             val result =
-                PortalCheck(NetworkHttp(network), parseDomains(BuildConfig.PORTAL_DOMAINS)).run()
-            AppLog.i(TAG, "Checked the portal: $result")
+                PortalCheck(NetworkHttp(network), parseDomains(BuildConfig.PORTAL_DOMAINS)) {
+                    hops += it
+                }.run()
+            AppLog.i(TAG, "Checked the portal: $result (${hops.joinToString(" -> ")})")
             if (result == CheckResult.STARBUCKS) {
                 val text = applicationContext.getString(R.string.found)
                 Settings(applicationContext).lastResult = text

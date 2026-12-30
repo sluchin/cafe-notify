@@ -74,9 +74,7 @@ enum class CheckResult {
 fun isStarbucksPortal(
     url: String,
     domains: List<String>,
-): Boolean =
-    isAllowedHost(url, domains) &&
-        url.substringBefore('?').substringBefore('#').contains(STARBUCKS_PATH)
+): Boolean = isAllowedHost(url, domains) && safeUrl(url).contains(STARBUCKS_PATH)
 
 /**
  * つながっている Wi-Fi が, スターバックスのポータルかを確かめる.
@@ -86,10 +84,12 @@ fun isStarbucksPortal(
  *
  * @property http 通信
  * @property domains ポータルのドメイン
+ * @property onHop たどった先 (クエリとフラグメントを外した URL) を, 順に受け取る (ログに残すため)
  */
 class PortalCheck(
     private val http: PortalHttp,
     private val domains: List<String>,
+    private val onHop: (String) -> Unit = {},
 ) {
     /**
      * 確かめる.
@@ -119,6 +119,7 @@ class PortalCheck(
         while (!found && count < MAX_REDIRECTS && isRedirect(response)) {
             val target = response.location?.let { resolveUrl(url, it) } ?: break
             url = target
+            onHop(safeUrl(url))
             count++
             found = isStarbucksPortal(url, domains)
             if (!found) {

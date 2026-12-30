@@ -48,6 +48,22 @@ class PortalCheckTest {
         assertEquals(listOf(PROBE_URL, "https://service.wi2.ne.jp/redirect"), requests)
     }
 
+    /** たどった先を, クエリを外して順に知らせる (ログに残すため). */
+    @Test
+    fun runReportsEachHopWithoutTheQuery() {
+        val hops = mutableListOf<String>()
+        val first = HttpHead(302, "https://service.wi2.ne.jp/redirect?token=secret")
+        val http =
+            PortalHttp { url ->
+                when (url) {
+                    PROBE_URL -> first
+                    else -> HttpHead(302, "$PORTAL?token=secret")
+                }
+            }
+        assertEquals(CheckResult.STARBUCKS, PortalCheck(http, DOMAINS) { hops += it }.run())
+        assertEquals(listOf("https://service.wi2.ne.jp/redirect", PORTAL), hops)
+    }
+
     /** ほかのポータルは対象にしない. */
     @Test
     fun runReturnsOtherForAnotherPortal() {
@@ -99,5 +115,6 @@ class PortalCheckTest {
         assertEquals("", hostOf("bad"))
         assertTrue(isAllowedHost("https://WI2.ne.jp/", DOMAINS))
         assertEquals(listOf("a.jp", "b.jp"), parseDomains(" A.jp, ,b.jp"))
+        assertEquals("https://a.example/b", safeUrl("https://a.example/b?q=1#f"))
     }
 }

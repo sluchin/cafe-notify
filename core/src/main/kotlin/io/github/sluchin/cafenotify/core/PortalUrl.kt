@@ -43,6 +43,14 @@ fun hostOf(url: String): String =
     }
 
 /**
+ * ログに書いてよい形にする (クエリとフラグメントを外した URL. 端末の情報が入ることがあるので外す).
+ *
+ * @param url URL
+ * @return クエリとフラグメントを外した URL
+ */
+fun safeUrl(url: String): String = url.substringBefore('?').substringBefore('#')
+
+/**
  * 通知の対象のホストかを返す. ドメインそのものか, そのサブドメインならよい.
  *
  * @param url URL
