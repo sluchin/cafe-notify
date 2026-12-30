@@ -20,9 +20,6 @@ private const val FIRST_REDIRECT = 300
 /** リダイレクトの応答のコードの最後. */
 private const val LAST_REDIRECT = 399
 
-/** スターバックスのポータルのパスに含まれる文字. */
-private const val STARBUCKS_PATH = "/starbucks/"
-
 /** リダイレクトをたどる数の上限. */
 private const val MAX_REDIRECTS = 5
 
@@ -65,22 +62,14 @@ enum class CheckResult {
 }
 
 /**
- * URL がスターバックスのポータルかを返す.
- *
- * @param url URL
- * @param domains ポータルのドメイン (小文字)
- * @return スターバックスのポータルなら true
- */
-fun isStarbucksPortal(
-    url: String,
-    domains: List<String>,
-): Boolean = isAllowedHost(url, domains) && safeUrl(url).contains(STARBUCKS_PATH)
-
-/**
  * つながっている Wi-Fi が, スターバックスのポータルかを確かめる.
  *
  * 確かめの URL のリダイレクト先を見るだけで, ポータルのページは読まず, 何も送らない.
  * 規約への同意と接続は, 利用者がポータルの画面で行う.
+ *
+ * ポータルの URL (パス) にスターバックスだと分かる文字は出てこないので, リダイレクトの先が
+ * 対象のドメイン (既定は `wi2.ne.jp`) ならスターバックスとみなす. 登録する Wi-Fi の SSID
+ * (`at_STARBUCKS_Wi2`) 自体がスターバックス専用なので, ドメインだけの判定でよい.
  *
  * @property http 通信
  * @property domains ポータルのドメイン
@@ -121,7 +110,7 @@ class PortalCheck(
             url = target
             onHop(safeUrl(url))
             count++
-            found = isStarbucksPortal(url, domains)
+            found = isAllowedHost(url, domains)
             if (!found) {
                 response = http.get(url)
             }

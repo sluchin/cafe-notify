@@ -16,8 +16,8 @@ import kotlin.test.assertTrue
 /** ポータルのドメイン. */
 private val DOMAINS = listOf("wi2.ne.jp")
 
-/** スターバックスのポータルの URL. */
-private const val PORTAL = "https://service.wi2.ne.jp/freewifi/starbucks/index.html"
+/** スターバックスのポータルの URL (実際にたどったものと同じ形. パスに, スターバックスだと分かる文字は無い). */
+private const val PORTAL = "https://service.wi2.ne.jp/wi2auth/redirect"
 
 /** [PortalCheck] と, URL の扱いのテスト. */
 class PortalCheckTest {
@@ -43,16 +43,16 @@ class PortalCheckTest {
     /** ポータルへのリダイレクトを見つけたら, ポータルは読まずに終える. */
     @Test
     fun runStopsBeforeLoadingThePortal() {
-        val first = HttpHead(302, "https://service.wi2.ne.jp/redirect")
+        val first = HttpHead(302, "https://example.com/mid")
         assertEquals(CheckResult.STARBUCKS, check(first, HttpHead(302, PORTAL)))
-        assertEquals(listOf(PROBE_URL, "https://service.wi2.ne.jp/redirect"), requests)
+        assertEquals(listOf(PROBE_URL, "https://example.com/mid"), requests)
     }
 
     /** たどった先を, クエリを外して順に知らせる (ログに残すため). */
     @Test
     fun runReportsEachHopWithoutTheQuery() {
         val hops = mutableListOf<String>()
-        val first = HttpHead(302, "https://service.wi2.ne.jp/redirect?token=secret")
+        val first = HttpHead(302, "https://example.com/mid?token=secret")
         val http =
             PortalHttp { url ->
                 when (url) {
@@ -61,13 +61,13 @@ class PortalCheckTest {
                 }
             }
         assertEquals(CheckResult.STARBUCKS, PortalCheck(http, DOMAINS) { hops += it }.run())
-        assertEquals(listOf("https://service.wi2.ne.jp/redirect", PORTAL), hops)
+        assertEquals(listOf("https://example.com/mid", PORTAL), hops)
     }
 
-    /** ほかのポータルは対象にしない. */
+    /** ほかのドメインのポータルは対象にしない. */
     @Test
     fun runReturnsOtherForAnotherPortal() {
-        val redirect = HttpHead(302, "http://example.com/starbucks/")
+        val redirect = HttpHead(302, "http://example.com/portal/")
         assertEquals(CheckResult.OTHER, check(redirect, HttpHead(200, null)))
     }
 
@@ -98,15 +98,6 @@ class PortalCheckTest {
         assertEquals(CheckResult.FAILED, check())
     }
 
-    /** ドメインとパスの両方が合うものだけを, 対象にする. */
-    @Test
-    fun isStarbucksPortalChecksHostAndPath() {
-        assertTrue(isStarbucksPortal(PORTAL, DOMAINS))
-        assertFalse(isStarbucksPortal("https://wi2.ne.jp/other/?p=/starbucks/", DOMAINS))
-        assertFalse(isStarbucksPortal("https://evilwi2.ne.jp/starbucks/", DOMAINS))
-        assertFalse(isStarbucksPortal("not a url", DOMAINS))
-    }
-
     /** URL の解決, ホスト, ドメインの一覧. */
     @Test
     fun urlHelpers() {
@@ -114,6 +105,10 @@ class PortalCheckTest {
         assertNull(resolveUrl("bad", "b"))
         assertEquals("", hostOf("bad"))
         assertTrue(isAllowedHost("https://WI2.ne.jp/", DOMAINS))
+        assertTrue(isAllowedHost(PORTAL, DOMAINS))
+        // ドメインそのものか, サブドメインかだけを見る ("wi2.ne.jp" を含むだけの, 別のドメインは対象にしない)
+        assertFalse(isAllowedHost("https://evilwi2.ne.jp/", DOMAINS))
+        assertFalse(isAllowedHost("not a url", DOMAINS))
         assertEquals(listOf("a.jp", "b.jp"), parseDomains(" A.jp, ,b.jp"))
         assertEquals("https://a.example/b", safeUrl("https://a.example/b?q=1#f"))
     }
