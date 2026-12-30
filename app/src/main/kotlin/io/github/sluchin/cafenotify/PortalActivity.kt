@@ -19,6 +19,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import io.github.sluchin.cafenotify.core.PROBE_URL
 import io.github.sluchin.cafenotify.core.hostOf
+import io.github.sluchin.cafenotify.core.safeUrl
 
 /** ログのタグ. */
 private const val TAG = "Page"
@@ -62,6 +63,7 @@ class PortalActivity : Activity() {
                     url: String,
                 ) {
                     title = hostOf(url)
+                    AppLog.i(TAG, "Showing ${safeUrl(url)}")
                     // 利用者がボタンを押したあと, Android に接続を確かめ直させる
                     connectivity.boundNetworkForProcess?.let {
                         connectivity.reportNetworkConnectivity(it, true)
