@@ -5,6 +5,8 @@
     <string name="add_suggestion">Add the Wi-Fi network (%1$s)</string>
     <string name="suggestion_added">Added the Wi-Fi network. Allow it in the notification if asked.</string>
     <string name="suggestion_error">Could not add the Wi-Fi network (status %1$d).</string>
+    <string name="ignore_battery_optimization">Allow running in the background</string>
+    <string name="battery_optimization_already_ignored">Already allowed.</string>
     <string name="no_wifi">No Wi-Fi network.</string>
     <string name="widget_title" translatable="false">Cafe Notify</string>
     <string name="widget_description">Shows the status, and opens the sign-in page.</string>

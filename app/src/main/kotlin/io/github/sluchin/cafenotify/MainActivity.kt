@@ -6,13 +6,16 @@
 
 package io.github.sluchin.cafenotify
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.content.SharedPreferences
+import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.view.Menu
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -55,6 +58,11 @@ class MainActivity : Activity() {
                     button(
                         getString(R.string.add_suggestion, BuildConfig.SSID),
                     ) { addSuggestion() },
+                )
+                addView(
+                    button(getString(R.string.ignore_battery_optimization)) {
+                        ignoreBatteryOptimization()
+                    },
                 )
                 addView(
                     button(getString(R.string.open_page)) {
@@ -131,5 +139,28 @@ class MainActivity : Activity() {
         } else {
             toast(getString(R.string.suggestion_error, result))
         }
+    }
+
+    /**
+     * 電池の最適化の対象から外すよう頼む (機種の省電力機能で, 見張りが止められないように).
+     * 既に外れていれば, システムの画面は出さない.
+     *
+     * Google Play の規約で制限される使い方だが, このアプリは Play では配らないので問題ない.
+     */
+    @SuppressLint("BatteryLife")
+    private fun ignoreBatteryOptimization() {
+        if (getSystemService(
+                PowerManager::class.java,
+            ).isIgnoringBatteryOptimizations(packageName)
+        ) {
+            toast(getString(R.string.battery_optimization_already_ignored))
+            return
+        }
+        startActivity(
+            Intent(
+                android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                Uri.parse("package:$packageName"),
+            ),
+        )
     }
 }
